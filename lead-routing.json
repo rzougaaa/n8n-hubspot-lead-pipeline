@@ -1,0 +1,415 @@
+{
+  "name": "Insurance lead routing | n8n and HubSpot",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intake-demo",
+        "options": {}
+      },
+      "id": "650da918-9183-48e2-992f-7417d79d44a8",
+      "webhookId": "ccb39f8f-666e-437e-b18f-5c47a1d772ef"
+    },
+    {
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "28c4f2c3-9f65-4254-acf9-49bc391a4445",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "eaeff019-ec1e-46c7-88f6-6d7c85db86fb"
+    },
+    {
+      "name": "noreply client",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        -220
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Ihre Anfrage ist bei uns eingegangen",
+        "message": "=Hallo {{ $json.name }},<br><br>  vielen Dank für Ihre Anfrage zum Thema <strong>{{ $json.category }}</strong>.<br><br>  Wir haben Ihre Angaben erhalten. Ein Mitarbeiter aus unserem Team wird sich zeitnah bei Ihnen melden, um Ihre Situation kurz zu besprechen und die nächsten Schritte zu klären.<br><br>  Freundliche Grüße<br> Ihr Beratungsteam",
+        "options": {}
+      },
+      "id": "e9f63aa2-4270-4293-8f71-7391667bbb6b",
+      "webhookId": "3cb2ca0b-c19c-40a0-89b4-2eb5f37e63d9"
+    },
+    {
+      "name": "Team Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        -120
+      ],
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🔥 Neuer Lead eingegangen\n\nName: {{ $json.name }}\nInteresse: {{ $json.category }}\nPriorität: {{ $json.priority }}\nKontakt: {{ $json.phone }} / {{ $json.email }}\nQuelle: {{ $json.source }}\n\nNachricht:\n{{ $json.message }}\n\nNächster Schritt:\n{{ $json.nextAction }}",
+        "additionalFields": {}
+      },
+      "id": "88ae3da1-0a26-4bbf-ad4d-12aed168fcd1",
+      "webhookId": "c52525cd-0f7e-41f7-8c24-aba8753af45a"
+    },
+    {
+      "name": "save in google sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interest",
+              "displayName": "interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "isValid",
+              "displayName": "isValid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "missingFields",
+              "displayName": "missingFields",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "validationStatus",
+              "displayName": "validationStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nextAction",
+              "displayName": "nextAction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "721fa8bb-df74-4ad7-9c44-2fb786771224"
+    },
+    {
+      "name": "save contact in hubspot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        1220,
+        -20
+      ],
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $json.name }}",
+          "lifeCycleStage": "lead",
+          "phoneNumber": "={{ $json.phone }}"
+        },
+        "options": {}
+      },
+      "id": "d809033b-2ee7-4e37-a20d-99d99dd88098"
+    },
+    {
+      "name": "incomplete lead Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=⚠️ Unvollständiger Lead eingegangen\n\nName: {{ $json.name || \"Fehlt\" }}\nE-Mail: {{ $json.email || \"Fehlt\" }}\nTelefon: {{ $json.phone || \"Fehlt\" }}\nInteresse: {{ $json.interest || \"Fehlt\" }}\nQuelle: {{ $json.source || \"Unbekannt\" }}\n\nFehlende Felder:\n{{ $json.missingFields.join(\", \") }}\n\nAktion:\nLead nicht an Vertrieb übergeben, zuerst fehlende Daten nachfordern.",
+        "additionalFields": {}
+      },
+      "id": "0f3a17aa-0649-4884-a2fb-e7f06e077bcd",
+      "webhookId": "d9f54b63-142b-4281-8c18-f4b61c7575c9"
+    },
+    {
+      "name": "Validate Lead Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const input = $json.body || $json;\n\nlet lead = {};\n\n// Case 1: Tally webhook format\nif (input.data && Array.isArray(input.data.fields)) {\n  const fields = input.data.fields;\n\n  function getFieldValue(label) {\n    const field = fields.find(f => f.label === label);\n    if (!field) return \"\";\n\n    // Normal text/email/phone fields\n    if (typeof field.value === \"string\") {\n      return field.value.trim();\n    }\n\n    // Dropdown fields in Tally send selected option IDs,\n    // so we convert the selected ID into the option text.\n    if (Array.isArray(field.value) && Array.isArray(field.options)) {\n      const selectedId = field.value[0];\n      const option = field.options.find(o => o.id === selectedId);\n      return option ? option.text : \"\";\n    }\n\n    return \"\";\n  }\n\n  lead = {\n    name: getFieldValue(\"name\"),\n    email: getFieldValue(\"email\"),\n    phone: getFieldValue(\"phone\"),\n    interest: getFieldValue(\"interest\"),\n    source: getFieldValue(\"source\") || \"Tally Form\",\n    message: getFieldValue(\"message\")\n  };\n} \n\n// Case 2: direct curl/simple JSON format\nelse {\n  lead = {\n    name: input.name || \"\",\n    email: input.email || \"\",\n    phone: input.phone || \"\",\n    interest: input.interest || \"\",\n    source: input.source || \"Unknown\",\n    message: input.message || \"\"\n  };\n}\n\nconst missingFields = [];\n\nif (!lead.name) missingFields.push(\"name\");\nif (!lead.interest) missingFields.push(\"interest\");\nif (!lead.email) missingFields.push(\"email\");\nif (!lead.phone) missingFields.push(\"phone\");\n\nconst isValid = missingFields.length === 0;\n\nreturn [\n  {\n    json: {\n      ...lead,\n      isValid,\n      missingFields,\n      validationStatus: isValid ? \"valid\" : \"invalid\",\n      receivedAt: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "ba105b5f-a74e-480f-bbe7-ee87ff7f6bfd"
+    },
+    {
+      "name": "Classify Lead & Set Next Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "const lead = $json;\nconst interest = (lead.interest || \"\").toLowerCase();\n\nlet category = \"Allgemein\";\nlet priority = \"Normal\";\n\nif (interest.includes(\"berufsunfähigkeit\") || interest.includes(\"bu\")) {\n  category = \"Berufsunfähigkeit\";\n  priority = \"Hoch\";\n} else if (interest.includes(\"kranken\")) {\n  category = \"Krankenversicherung\";\n  priority = \"Hoch\";\n} else if (interest.includes(\"altersvorsorge\") || interest.includes(\"rente\")) {\n  category = \"Altersvorsorge\";\n  priority = \"Mittel\";\n} else if (interest.includes(\"gewerbe\")) {\n  category = \"Gewerbeversicherung\";\n  priority = \"Hoch\";\n}\n\nlet nextAction = \"Lead prüfen und innerhalb von 24 Stunden kontaktieren\";\n\nif (priority === \"Hoch\") {\n  nextAction = \"Sofort telefonisch kontaktieren und Beratungstermin anbieten\";\n} else if (priority === \"Mittel\") {\n  nextAction = \"Heute kontaktieren und Bedarf genauer qualifizieren\";\n}\n\nreturn [\n  {\n    json: {\n      ...lead,\n      category,\n      priority,\n      nextAction,\n      status: \"new\",\n      createdAt: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "2840bb81-4b2c-46f8-80d5-7e79a7c648e5"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Classify Lead & Set Next Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "incomplete lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Team Alert": {
+      "main": [
+        []
+      ]
+    },
+    "save in google sheets": {
+      "main": [
+        [
+          {
+            "node": "save contact in hubspot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "incomplete lead Alert": {
+      "main": [
+        []
+      ]
+    },
+    "Validate Lead Data": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Lead & Set Next Action": {
+      "main": [
+        [
+          {
+            "node": "Team Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "save in google sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "noreply client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

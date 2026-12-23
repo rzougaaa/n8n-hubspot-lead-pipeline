@@ -1,0 +1,34 @@
+{
+  "data": {
+    "fields": [
+      {
+        "label": "name",
+        "value": "Demo Lead"
+      },
+      {
+        "label": "email",
+        "value": "demo@example.com"
+      },
+      {
+        "label": "phone",
+        "value": "+1 202 555 0142"
+      },
+      {
+        "label": "interest",
+        "value": [
+          "pension"
+        ],
+        "options": [
+          {
+            "id": "pension",
+            "text": "Altersvorsorge"
+          }
+        ]
+      },
+      {
+        "label": "message",
+        "value": "Ich möchte mich über die Tarife informieren."
+      }
+    ]
+  }
+}
